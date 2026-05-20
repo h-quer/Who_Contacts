@@ -41,6 +41,7 @@ export default function App() {
   const [bulkEditData, setBulkEditData] = useState<any>({ org: [] });
   const [bulkEditAction, setBulkEditAction] = useState<'replace' | 'append'>('replace');
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   // Load config and initial theme
   useEffect(() => {
@@ -154,6 +155,48 @@ export default function App() {
     } finally {
       setIsImporting(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext !== 'vcf' && ext !== 'vcard') {
+      alert('Invalid file format. Please drop a .vcf or .vcard file.');
+      return;
+    }
+
+    setIsImporting(true);
+    try {
+      const text = await file.text();
+      const targetAbUrl = availableAddressBooks.find(ab => ab.displayName === selectedAddressBook || ab.url === selectedAddressBook)?.url || availableAddressBooks[0]?.url;
+
+      const res = await axiosInstance.post('/api/contacts/import', { 
+        vcardData: text,
+        addressBookUrl: targetAbUrl
+      });
+      
+      alert(`Import complete! Successfully imported ${res.data.imported} contacts. ${res.data.failed > 0 ? `Failed: ${res.data.failed}` : ''}`);
+      fetchContacts();
+    } catch (err: any) {
+      alert('Import failed: ' + (err.response?.data?.error || err.message));
+    } finally {
+      setIsImporting(false);
     }
   };
 
@@ -316,7 +359,13 @@ export default function App() {
   ];
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[var(--bg-color)] text-[var(--text-color)] transition-colors duration-200">
+    <div 
+      className="flex flex-col h-screen overflow-hidden bg-[var(--bg-color)] text-[var(--text-color)] transition-colors duration-200"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragging(true);
+      }}
+    >
       {/* Header */}
       <header className="flex items-center justify-between px-4 md:px-6 py-4 bg-tardis text-white shadow-md z-20 relative">
         <div className="flex items-center space-x-3">
@@ -878,6 +927,26 @@ export default function App() {
         ) : (
           <LoginScreen onLogin={(user, pass) => setCredentials({username: user, password: pass})} />
         )
+      )}
+
+      {/* Gallifreyan Drag and Drop overlay */}
+      {isDragging && (
+        <div 
+          className="fixed inset-0 bg-tardis/95 backdrop-blur-md z-[150] flex flex-col items-center justify-center p-8 border-8 border-dashed border-dalek animate-in fade-in duration-200"
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <div className="text-center text-white flex flex-col items-center">
+            <div className="w-24 h-24 mb-6 rounded-full bg-dalek/20 border-4 border-dalek flex items-center justify-center animate-bounce">
+              <Upload className="w-12 h-12 text-dalek" />
+            </div>
+            <h2 className="text-4xl font-timelord mb-4 text-dalek tracking-widest text-shadow-md">CROSS-VORTEX IMPORT</h2>
+            <p className="text-xl max-w-md italic opacity-90">
+              Drop your .vcf / .vcard files into the TARDIS terminal to materialize new companions instantly.
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );
