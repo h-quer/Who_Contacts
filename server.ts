@@ -114,10 +114,13 @@ app.post('/api/login', async (req, res) => {
     
     await client.login();
 
+    const encrypted = encrypt(JSON.stringify(credentials));
     if (req.body.rememberMe) {
-      const encrypted = encrypt(JSON.stringify(credentials));
       // 90 days = 7776000 seconds
       res.setHeader('Set-Cookie', `carddav_session=${encodeURIComponent(encrypted)}; HttpOnly; Path=/; Max-Age=7776000; SameSite=Strict`);
+    } else {
+      // Session-only cookie (persists refresh, cleared when browser/tab closes)
+      res.setHeader('Set-Cookie', `carddav_session=${encodeURIComponent(encrypted)}; HttpOnly; Path=/; SameSite=Strict`);
     }
 
     res.json({ success: true });
@@ -377,12 +380,14 @@ app.get('/api/contacts', async (req, res) => {
       }
     }));
     
+    const mappedAddressBooks = addressBooks.map(ab => ({
+      url: ab.url,
+      displayName: ab.displayName || ab.url
+    }));
+
     res.json({
       contacts: allContacts,
-      addressBooks: addressBooks.map(ab => ({
-        url: ab.url,
-        displayName: ab.displayName || ab.url
-      }))
+      addressBooks: mappedAddressBooks
     });
   } catch (err: any) {
     console.error('Fetch contacts failed:', err);
@@ -694,7 +699,7 @@ app.post('/api/contacts', async (req, res) => {
     }
 
     // Create in the selected address book
-    const filename = `${Date.now()}.vcf`;
+    const filename = `${Date.now()}-${Math.random().toString(36).substring(7)}.vcf`;
     const response = await client.createVCard({
       addressBook: targetAb,
       vCardString: vcardData,
