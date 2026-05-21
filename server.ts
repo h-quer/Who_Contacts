@@ -259,8 +259,8 @@ app.get('/api/contacts', async (req, res) => {
                 kind = kindValue.toLowerCase();
               }
             }
-            if (kind !== 'individual') {
-              continue; // Skip KIND:group, KIND:org, etc.
+            if (kind !== 'individual' && kind !== 'org') {
+              continue; // Skip KIND:group, etc. Keep individual and org.
             }
 
             const normalized: any = {
@@ -401,13 +401,23 @@ function reconstructVCard(parsedData: any): string {
   const version = typeof parsedData.version === 'string' ? parsedData.version : '4.0';
   card.version = version;
   
-  // N is required in vCard 3.0 and 4.0. If not provided, we should generate it from FN.
-  if (!parsedData.n || !parsedData.n[0] || !parsedData.n[0].value) {
-    if (parsedData.fn && parsedData.fn[0] && parsedData.fn[0].value) {
-      const parts = parsedData.fn[0].value.split(' ');
-      const lastName = parts.length > 1 ? parts.pop() : '';
-      const firstName = parts.join(' ');
-      parsedData.n = [{ value: `${lastName};${firstName};;;` }];
+  const isOrg = parsedData.kind?.[0]?.value === 'org';
+  // N is required in vCard 3.0 and 4.0 (for individuals). If not provided, we should generate it from FN.
+  if (!isOrg) {
+    if (!parsedData.n || !parsedData.n[0] || !parsedData.n[0].value) {
+      if (parsedData.fn && parsedData.fn[0] && parsedData.fn[0].value) {
+        const parts = parsedData.fn[0].value.split(' ');
+        const lastName = parts.length > 1 ? parts.pop() : '';
+        const firstName = parts.join(' ');
+        parsedData.n = [{ value: `${lastName};${firstName};;;` }];
+      }
+    }
+  } else {
+    // For KIND:org, we typically do not want an N property in vCard 4.0.
+    if (version !== '4.0') {
+      parsedData.n = [{ value: ';;;;' }];
+    } else {
+      delete parsedData.n;
     }
   }
   
