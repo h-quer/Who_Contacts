@@ -1304,6 +1304,7 @@ function ContactDetails({ contact, allContacts, axiosInstance, availableAddressB
   };
 
   const data = isEditing ? editedData : contact?.parsed;
+  const isOrg = data?.kind?.[0]?.value === 'org';
   const fn = data?.fn?.[0]?.value || (contact ? 'Unnamed Contact' : 'New Companion');
   const photo = data?.photo?.[0]?.value;
   const isBase64 = photo && (photo.startsWith('data:') || /^[A-Za-z0-9+/=]+$/.test(photo.replace(/\s/g, '')));
@@ -1507,77 +1508,101 @@ function ContactDetails({ contact, allContacts, axiosInstance, availableAddressB
           </div>
           <div className="space-y-3 pl-3">
             {isEditing ? (
-              <div className="flex flex-col space-y-2 w-full">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
-                  {isPrefixVisible && (
-                    <input 
-                      type="text" 
-                      placeholder="Prefix"
-                      value={nParts[3] || ''}
-                      onChange={(e) => handleNameChange(3, e.target.value)}
-                      className="w-full sm:w-20 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
-                    />
-                  )}
+              isOrg ? (
+                <div className="flex flex-col space-y-2 w-full">
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Organization Name</label>
                   <input 
                     type="text" 
-                    placeholder="Given Name"
-                    value={nParts[1] || ''}
-                    onChange={(e) => handleNameChange(1, e.target.value)}
-                    className="w-full sm:flex-1 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
+                    placeholder="Organization Name"
+                    value={data?.fn?.[0]?.value || ''}
+                    onChange={(e) => {
+                      const newData = { ...editedData };
+                      if (!newData.fn) newData.fn = [];
+                      if (!newData.fn[0]) newData.fn[0] = { value: '' };
+                      newData.fn[0].value = e.target.value;
+                      setEditedData(newData);
+                    }}
+                    className="w-full px-3 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm font-semibold"
                   />
-                  {isAdditionalVisible && (
+                </div>
+              ) : (
+                <div className="flex flex-col space-y-2 w-full">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
+                    {isPrefixVisible && (
+                      <input 
+                        type="text" 
+                        placeholder="Prefix"
+                        value={nParts[3] || ''}
+                        onChange={(e) => handleNameChange(3, e.target.value)}
+                        className="w-full sm:w-20 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
+                      />
+                    )}
                     <input 
                       type="text" 
-                      placeholder="Additional Names"
-                      value={nParts[2] || ''}
-                      onChange={(e) => handleNameChange(2, e.target.value)}
+                      placeholder="Given Name"
+                      value={nParts[1] || ''}
+                      onChange={(e) => handleNameChange(1, e.target.value)}
                       className="w-full sm:flex-1 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
                     />
-                  )}
-                  <input 
-                    type="text" 
-                    placeholder="Family Name"
-                    value={nParts[0] || ''}
-                    onChange={(e) => handleNameChange(0, e.target.value)}
-                    className="w-full sm:flex-1 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
-                  />
-                  {isSuffixVisible && (
+                    {isAdditionalVisible && (
+                      <input 
+                        type="text" 
+                        placeholder="Additional Names"
+                        value={nParts[2] || ''}
+                        onChange={(e) => handleNameChange(2, e.target.value)}
+                        className="w-full sm:flex-1 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
+                      />
+                    )}
                     <input 
                       type="text" 
-                      placeholder="Suffix"
-                      value={nParts[4] || ''}
-                      onChange={(e) => handleNameChange(4, e.target.value)}
-                      className="w-full sm:w-20 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
+                      placeholder="Family Name"
+                      value={nParts[0] || ''}
+                      onChange={(e) => handleNameChange(0, e.target.value)}
+                      className="w-full sm:flex-1 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
                     />
-                  )}
+                    {isSuffixVisible && (
+                      <input 
+                        type="text" 
+                        placeholder="Suffix"
+                        value={nParts[4] || ''}
+                        onChange={(e) => handleNameChange(4, e.target.value)}
+                        className="w-full sm:w-20 px-2 py-2 bg-[var(--bg-color)] border border-[var(--border-color)] rounded-md focus:outline-none focus:ring-2 focus:ring-tardis text-sm"
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-3 text-sm">
+                    {!isPrefixVisible && (
+                      <button onClick={() => setShowPrefix(true)} className="text-tardis hover:text-tardis-light font-medium flex items-center transition-colors">
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Add Prefix
+                      </button>
+                    )}
+                    {!isAdditionalVisible && (
+                      <button onClick={() => setShowAdditional(true)} className="text-tardis hover:text-tardis-light font-medium flex items-center transition-colors">
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Add Additional Names
+                      </button>
+                    )}
+                    {!isSuffixVisible && (
+                      <button onClick={() => setShowSuffix(true)} className="text-tardis hover:text-tardis-light font-medium flex items-center transition-colors">
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Add Suffix
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-3 text-sm">
-                  {!isPrefixVisible && (
-                    <button onClick={() => setShowPrefix(true)} className="text-tardis hover:text-tardis-light font-medium flex items-center transition-colors">
-                      <Plus className="w-3.5 h-3.5 mr-1" /> Add Prefix
-                    </button>
-                  )}
-                  {!isAdditionalVisible && (
-                    <button onClick={() => setShowAdditional(true)} className="text-tardis hover:text-tardis-light font-medium flex items-center transition-colors">
-                      <Plus className="w-3.5 h-3.5 mr-1" /> Add Additional Names
-                    </button>
-                  )}
-                  {!isSuffixVisible && (
-                    <button onClick={() => setShowSuffix(true)} className="text-tardis hover:text-tardis-light font-medium flex items-center transition-colors">
-                      <Plus className="w-3.5 h-3.5 mr-1" /> Add Suffix
-                    </button>
-                  )}
-                </div>
-              </div>
+              )
             ) : (
-              <div className="py-1 flex items-center space-x-2">
-                <span className="font-medium text-lg">{data?.fn?.[0]?.value || ''}</span>
+              <div className="py-1 flex items-center space-x-3">
+                <span className="font-bold text-lg">{data?.fn?.[0]?.value || ''}</span>
+                {isOrg && (
+                  <span className="px-2 py-0.5 text-xs font-bold text-dalek bg-dalek/10 rounded-md border border-dalek/35 uppercase tracking-wider">
+                    Organization
+                  </span>
+                )}
               </div>
             )}
           </div>
         </div>
 
-        {renderPair(
+        {!isOrg && renderPair(
           'nickname', 'gender',
           <FieldSection 
             icon={<Tag className="w-5 h-5 text-tardis" />}
@@ -1620,7 +1645,7 @@ function ContactDetails({ contact, allContacts, axiosInstance, availableAddressB
           isAddress
         />
 
-        {renderPair(
+        {!isOrg && renderPair(
           'bday', 'anniversary',
           <FieldSection 
             icon={<Cake className="w-5 h-5 text-tardis" />}
@@ -1750,18 +1775,20 @@ function ContactDetails({ contact, allContacts, axiosInstance, availableAddressB
           autocompleteOptions={groups}
         />
 
-        <FieldSection 
-          icon={<Link2 className="w-5 h-5 text-tardis" />}
-          title="Relationships to other contacts"
-          fieldKey="related"
-          data={data}
-          isEditing={isEditing}
-          onUpdate={updateField}
-          onAdd={addField}
-          onRemove={removeField}
-          hasType
-          autocompleteOptions={contactNames}
-        />
+        {!isOrg && (
+          <FieldSection 
+            icon={<Link2 className="w-5 h-5 text-tardis" />}
+            title="Relationships to other contacts"
+            fieldKey="related"
+            data={data}
+            isEditing={isEditing}
+            onUpdate={updateField}
+            onAdd={addField}
+            onRemove={removeField}
+            hasType
+            autocompleteOptions={contactNames}
+          />
+        )}
 
         {renderPair(
           'url', 'impp',
@@ -1816,18 +1843,7 @@ function ContactDetails({ contact, allContacts, axiosInstance, availableAddressB
           />
         )}
 
-        {renderPair(
-          'role', 'geo',
-          <FieldSection 
-            icon={<UserCheck className="w-5 h-5 text-tardis" />}
-            title="Role or occupation"
-            fieldKey="role"
-            data={data}
-            isEditing={isEditing}
-            onUpdate={updateField}
-            onAdd={addField}
-            onRemove={removeField}
-          />,
+        {isOrg ? (
           <FieldSection 
             icon={<Map className="w-5 h-5 text-tardis" />}
             title="Geographical coordinates"
@@ -1838,10 +1854,33 @@ function ContactDetails({ contact, allContacts, axiosInstance, availableAddressB
             onAdd={addField}
             onRemove={removeField}
           />
+        ) : (
+          renderPair(
+            'role', 'geo',
+            <FieldSection 
+              icon={<UserCheck className="w-5 h-5 text-tardis" />}
+              title="Role or occupation"
+              fieldKey="role"
+              data={data}
+              isEditing={isEditing}
+              onUpdate={updateField}
+              onAdd={addField}
+              onRemove={removeField}
+            />,
+            <FieldSection 
+              icon={<Map className="w-5 h-5 text-tardis" />}
+              title="Geographical coordinates"
+              fieldKey="geo"
+              data={data}
+              isEditing={isEditing}
+              onUpdate={updateField}
+              onAdd={addField}
+              onRemove={removeField}
+            />
+          )
         )}
 
-        {renderPair(
-          'org', 'title',
+        {isOrg ? (
           <FieldSection 
             icon={<Briefcase className="w-5 h-5 text-tardis" />}
             title="Organisation"
@@ -1851,17 +1890,31 @@ function ContactDetails({ contact, allContacts, axiosInstance, availableAddressB
             onUpdate={updateField}
             onAdd={addField}
             onRemove={removeField}
-          />,
-          <FieldSection 
-            icon={<Award className="w-5 h-5 text-tardis" />}
-            title="Job title or functional position"
-            fieldKey="title"
-            data={data}
-            isEditing={isEditing}
-            onUpdate={updateField}
-            onAdd={addField}
-            onRemove={removeField}
           />
+        ) : (
+          renderPair(
+            'org', 'title',
+            <FieldSection 
+              icon={<Briefcase className="w-5 h-5 text-tardis" />}
+              title="Organisation"
+              fieldKey="org"
+              data={data}
+              isEditing={isEditing}
+              onUpdate={updateField}
+              onAdd={addField}
+              onRemove={removeField}
+            />,
+            <FieldSection 
+              icon={<Award className="w-5 h-5 text-tardis" />}
+              title="Job title or functional position"
+              fieldKey="title"
+              data={data}
+              isEditing={isEditing}
+              onUpdate={updateField}
+              onAdd={addField}
+              onRemove={removeField}
+            />
+          )
         )}
 
         <FieldSection 
