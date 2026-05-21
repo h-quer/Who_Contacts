@@ -57,7 +57,8 @@ I'm using Who Contacts daily so I plan on supporting it long-term. I also want i
 ### Future plans
 
 - General bugfixes to ensure this compatibility
-- Supporting KIND:group and KIND:org entries (currently those are ignored, only TYPE:individual can be edited, groups are supported using the category attribute)
+- Supporting creation of KIND:org entries (currently existing ones can be viewed and edited, but only KIND:individual can be created)
+- Supporting KIND:group (currently those are ignored, groups are supported using the category attribute)
 - Improved support for custom fields (currently existing ones should be readable as well as editable, but new ones can't be added)
 
 ### Not in scope
