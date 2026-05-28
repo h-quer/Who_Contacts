@@ -56,15 +56,15 @@ I'm using Who Contacts daily so I plan on supporting it long-term. I also want i
 
 ### Future plans
 
-- General bugfixes to ensure this compatibility
-- Supporting creation of KIND:org entries (currently existing ones can be viewed and edited, but only KIND:individual can be created)
-- Supporting KIND:group (currently those are ignored, groups are supported using the category attribute)
-- Improved support for custom fields (currently existing ones should be readable as well as editable, but new ones can't be added)
+- Bugfixes and usability improvements, in particular to ensure compatibility with all major self-hosted CardDAV servers
+- Supporting creation of KIND:org entries: Currently existing ones can be viewed and edited, but only KIND:individual can be created
+- Supporting KIND:group vCards: Currently those are ignored, groups are supported using the category attribute instead
+- Improved support for custom fields: Currently existing ones are readable as well as editable, but new ones can't be added
 
 ### Not in scope
 
-- Anything that requires persistant storage; Who is supposed to be a fronted for a CardDAV server, nothing more
-- Older vCard standards; vCard v4 is the priority, v3 seems to work but is not the priority, anything else is untested/unsupported
+- Anything that requires persistant storage: Who is supposed to be a fronted for a CardDAV server, nothing more
+- Older vCard standards: vCard v4 is the priority, v3 seems to work but is not the priority, anything else is untested/unsupported
 
 ## How to contribute
 Bug reports are always useful (if you run into bugs, which of course I hope won't happen ...).
