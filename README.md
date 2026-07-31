@@ -16,8 +16,8 @@ To be honest, I'm not sure. I'm still testing myself and I hope I have caught an
 ## Screenshots
 
 <p align="center">
-  <img src="/images/light_who.png" alt="light" width="48%"/>
-  <img src="/images/dark_who.png" alt="dark" width="48%"/>
+  <img src="/screenshots/light_who.png" alt="light" width="48%"/>
+  <img src="/screenshots/dark_who.png" alt="dark" width="48%"/>
 </p>
 
 ## Setup and installation
