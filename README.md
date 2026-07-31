@@ -14,14 +14,11 @@ It's about your contacts! Self-hosted CalDAV / CardDAV servers are plenty (e.g. 
 To be honest, I'm not sure. I'm still testing myself and I hope I have caught any issues that might lead to data loss. It should be safe but please make sure to have proper 3-2-1 backups in place in case there is some unexpected bug that might lead to data loss. I run Baikal and I habe been using Who Contacts with it for a while now without issues.
 
 ## Screenshots
-todo
 
-<!--
 <p align="center">
-  <img src="/images/light.png" alt="light" width="48%"/>
-  <img src="/images/dark.png" alt="dark" width="48%"/>
+  <img src="/images/light_who.png" alt="light" width="48%"/>
+  <img src="/images/dark_who.png" alt="dark" width="48%"/>
 </p>
--->
 
 ## Setup and installation
 
