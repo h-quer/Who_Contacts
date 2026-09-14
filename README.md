@@ -10,9 +10,6 @@
 ## Who is it about?
 It's about your contacts! Self-hosted CalDAV / CardDAV servers are plenty (e.g. Baikal, Radicale etc.). Using DAVx5 they integrate wonderfully with mobile devices. Using clients like Thunderbird they are easy to manage. There is a reasonably modern and functional web UI for the CalDAV part, AgenDAV. But there simply is nothing for the CardDAV part. The only one that exists at all is InfCloud, its last update was over 10 years ago and I wasn't able to get it running properly. Which is why I made Who Contacts.
 
-## It's an early release and was designed primarily with AI, will it keep my data safe?
-To be honest, I'm not sure. I'm still testing myself and I hope I have caught any issues that might lead to data loss. It should be safe but please make sure to have proper 3-2-1 backups in place in case there is some unexpected bug that might lead to data loss. I run Baikal and I habe been using Who Contacts with it for a while now without issues.
-
 ## Screenshots
 
 <p align="center">
@@ -50,18 +47,7 @@ Who Contacts will now be available to tell you who is in your contact list (8842
 ## Scope and roadmap
 
 I'm using Who Contacts daily so I plan on supporting it long-term. I also want it to be fully vCard v4 compliant (and v3 if possible) and to fully work with all self-hostable CalDAV/CardDAV servers.
-
-### Future plans
-
-- Bugfixes and usability improvements, in particular to ensure compatibility with all major self-hosted CardDAV servers
-- Supporting creation of KIND:org entries: Currently existing ones can be viewed and edited, but only KIND:individual can be created
-- Supporting KIND:group vCards: Currently those are ignored, groups are supported using the category attribute instead
-- Improved support for custom fields: Currently existing ones are readable as well as editable, but new ones can't be added
-
-### Not in scope
-
-- Anything that requires persistant storage: Who is supposed to be a fronted for a CardDAV server, nothing more
-- Older vCard standards: vCard v4 is the priority, v3 seems to work but is not the priority, anything else is untested/unsupported
+That being said, I created Who Contacts because at the time there simply was no self-hostable CardDAV Web UI available. Several new promising projects have appeared since then, e.g. [Calino](https://github.com/Ivan-Malinovski/calino) and [Kurrier](https://github.com/kurrier-org/kurrier). I might retire this project if they provide a superior and realiable user experience.
 
 ## How to contribute
 Bug reports are always useful (if you run into bugs, which of course I hope won't happen ...).
