@@ -47,3 +47,4 @@ Who Contacts will now be available to tell you who is in your contact list (8842
 ## Scope and roadmap
 
 [Calino](https://github.com/Ivan-Malinovski/calino) is more mature and covers the use case of this project fully. This project will not be developed any further, I recommend using Calino instead.
+That being said, Who Contacts stays fully functional without any known bugs, continued use is feasible as long as no new vCard standard needs to be adopted.
