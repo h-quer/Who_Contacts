@@ -46,8 +46,4 @@ Who Contacts will now be available to tell you who is in your contact list (8842
 
 ## Scope and roadmap
 
-I'm using Who Contacts daily so I plan on supporting it long-term. I also want it to be fully vCard v4 compliant (and v3 if possible) and to fully work with all self-hostable CalDAV/CardDAV servers.
-That being said, I created Who Contacts because at the time there simply was no self-hostable CardDAV Web UI available. Several new promising projects have appeared since then, e.g. [Calino](https://github.com/Ivan-Malinovski/calino) and [Kurrier](https://github.com/kurrier-org/kurrier). I might retire this project if they provide a superior and realiable user experience.
-
-## How to contribute
-Bug reports are always useful (if you run into bugs, which of course I hope won't happen ...).
+[Calino](https://github.com/Ivan-Malinovski/calino) is more mature and covers the use case of this project fully. This project will not be developed any further, I recommend using Calino instead.
